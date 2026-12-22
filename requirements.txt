@@ -1,0 +1,8 @@
+streamlit
+pandas
+pyarrow
+plotly
+duckdb
+scipy
+reportlab
+google-genai

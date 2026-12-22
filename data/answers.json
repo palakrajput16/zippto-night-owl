@@ -1,0 +1,163 @@
+[
+ {
+  "q": "Q1",
+  "answer": [
+   {
+    "delivered_orders": 316981
+   }
+  ],
+  "sql": "SELECT count(*) AS delivered_orders FROM orders;"
+ },
+ {
+  "q": "Q2",
+  "answer": [
+   {
+    "city": "Bengaluru",
+    "net_gmv": 32123772.0
+   },
+   {
+    "city": "Mumbai",
+    "net_gmv": 29164027.0
+   },
+   {
+    "city": "Gurugram",
+    "net_gmv": 17017373.0
+   },
+   {
+    "city": "Hyderabad",
+    "net_gmv": 16815853.0
+   }
+  ],
+  "sql": "SELECT city, round(sum(gmv-refund)) AS net_gmv FROM orders WHERE since_launch GROUP BY 1 ORDER BY 2 DESC;"
+ },
+ {
+  "q": "Q3",
+  "answer": [
+   {
+    "night_share_pct": 16.89
+   }
+  ],
+  "sql": "SELECT round(100*avg((period='night')::INT),2) AS night_share_pct FROM orders WHERE since_launch;"
+ },
+ {
+  "q": "Q4",
+  "answer": [
+   {
+    "period": "day",
+    "aov": 575.3
+   },
+   {
+    "period": "night",
+    "aov": 475.08
+   }
+  ],
+  "sql": "SELECT period, round(avg(gmv),2) AS aov FROM orders WHERE since_launch GROUP BY 1 ORDER BY 1;"
+ },
+ {
+  "q": "Q5",
+  "answer": [
+   {
+    "period": "day",
+    "on_time_pct": 66.58
+   },
+   {
+    "period": "night",
+    "on_time_pct": 80.31
+   }
+  ],
+  "sql": "SELECT period, round(100*avg((delivered_minutes<=promised_minutes)::INT),2) AS on_time_pct FROM orders WHERE since_launch GROUP BY 1 ORDER BY 1;"
+ },
+ {
+  "q": "Q6",
+  "answer": [
+   {
+    "period": "day",
+    "cm_per_order": 97.17
+   },
+   {
+    "period": "night",
+    "cm_per_order": -21.52
+   }
+  ],
+  "sql": "SELECT period, round((sum(net_rev-rider_cost-packaging) - CASE WHEN period='night' THEN (SELECT sum(cost) FROM store_nights) ELSE 0 END)/count(*),2) AS cm_per_order FROM orders WHERE since_launch GROUP BY 1 ORDER BY 1;"
+ },
+ {
+  "q": "Q7",
+  "answer": [
+   {
+    "city": "Hyderabad",
+    "night_cm_per_order": -52.14
+   },
+   {
+    "city": "Gurugram",
+    "night_cm_per_order": -50.65
+   },
+   {
+    "city": "Mumbai",
+    "night_cm_per_order": -9.41
+   },
+   {
+    "city": "Bengaluru",
+    "night_cm_per_order": -1.77
+   }
+  ],
+  "sql": "WITH o AS (SELECT city,count(*) n,sum(net_rev-rider_cost-packaging) m FROM orders WHERE since_launch AND period='night' GROUP BY 1),\ns AS (SELECT city,sum(cost) c FROM store_nights GROUP BY 1)\nSELECT city, round((m-c)/n,2) AS night_cm_per_order FROM o JOIN s USING(city) ORDER BY 2;"
+ },
+ {
+  "q": "Q8",
+  "answer": [
+   {
+    "night_repeat_pct": 85.72
+   }
+  ],
+  "sql": "SELECT round(100*avg((n>=2)::INT),2) AS night_repeat_pct FROM (SELECT customer_id,count(*) n FROM orders WHERE since_launch AND period='night' GROUP BY 1);"
+ },
+ {
+  "q": "Q9",
+  "answer": [
+   {
+    "period": "day",
+    "refund_rate_pct": 1.81
+   },
+   {
+    "period": "night",
+    "refund_rate_pct": 2.719
+   }
+  ],
+  "sql": "SELECT period, round(100*sum(refund)/sum(gmv),3) AS refund_rate_pct FROM orders WHERE since_launch GROUP BY 1 ORDER BY 1;"
+ },
+ {
+  "q": "Q10",
+  "answer": [
+   {
+    "duplicate_rows_removed": 3702
+   }
+  ],
+  "sql": "SELECT (SELECT count(*) FROM std)-(SELECT count(*) FROM dedup) AS duplicate_rows_removed;"
+ },
+ {
+  "q": "Q11",
+  "answer": [
+   {
+    "utc_rows": 102224
+   }
+  ],
+  "sql": "SELECT count(*) AS utc_rows FROM raw WHERE created_at LIKE '%Z';"
+ },
+ {
+  "q": "Q12",
+  "answer": [
+   {
+    "grp": "control",
+    "night_orders_per_user": 0.6501,
+    "lift_pct": 0.0
+   },
+   {
+    "grp": "free_delivery",
+    "night_orders_per_user": 0.7467,
+    "lift_pct": 14.85
+   }
+  ],
+  "sql": "WITH u AS (SELECT experiment_group grp,count(*) users FROM 'data/raw/experiment_assignment.csv' WHERE customer_id<>'C_TEST_QA' GROUP BY 1),\no AS (SELECT grp,count(*) n FROM orders WHERE since_launch AND period='night' GROUP BY 1),\nr AS (SELECT grp, n*1.0/users AS per_user FROM u JOIN o USING(grp))\nSELECT grp, round(per_user,4) AS night_orders_per_user, round(100*(per_user/(SELECT per_user FROM r WHERE grp='control')-1),2) AS lift_pct FROM r ORDER BY 1;"
+ }
+]
