@@ -1,0 +1,17 @@
+{
+ "srm_p": 0.33887923920748797,
+ "city_p": 0.4924894781041237,
+ "signup_p": 0.008874982227300331,
+ "n_free": 21098,
+ "n_control": 20902,
+ "forecast_mape": 3.3378910437914753,
+ "forecast_total": 14209.999999999998,
+ "last28": 14280.0,
+ "night_orders": 29343,
+ "store_cost": 2060800.0,
+ "night_loss": -631513.4295999999,
+ "night_cm_before_store": 48.70962650035784,
+ "night_cm_after_refunds": -24.363325195106153,
+ "breakeven_orders_per_store_night": 47.21859240663862,
+ "actual_orders_per_store_night": 32.74888392857143
+}
